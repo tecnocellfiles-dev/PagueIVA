@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mi Local · IVA</title>
+<style>
+:root{color-scheme:light;--bg:#eef0ff;--card:#fff;--tx:#1d1b3a;--mu:#62608a;--ac:#5b3fe0;--on:#fff;--hi:#d9f65c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e0d1c;--card:#1b1933;--tx:#eeecff;--mu:#a5a2cc;--ac:#c6f135;--on:#16150a;--hi:#c6f135}}
+body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.5 ui-rounded,system-ui,sans-serif}main{max-width:560px;margin:auto;padding:16px 16px 100px}
+.card{background:var(--card);border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 4px 16px #0001}
+button,input,select,.file{font:inherit;box-sizing:border-box;width:100%;padding:13px;margin-top:8px;border-radius:999px;border:2px solid var(--ac);background:var(--card);color:var(--tx)}
+button,.file{cursor:pointer;font-weight:700;display:block;text-align:center}.go,.on{background:var(--ac);color:var(--on)}
+h1,h2{margin:4px 0;line-height:1.2}h2{font-size:1.15rem}small{display:block;color:var(--mu)}a{color:var(--ac);font-weight:700;overflow-wrap:anywhere}
+.hero{background:#2a1f6b;color:#fff}.hero small{color:#d6d2ff}.big{font-size:2.6rem;font-weight:800;color:#d9f65c}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #8883}.row button{width:auto;margin:0;padding:4px 12px;font-size:.8rem}
+.bar{height:12px;border-radius:9px;background:var(--ac)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--card)}
+nav button{margin:0;padding:8px 0;font-size:.7rem;border:0;border-radius:16px}nav button.on{background:var(--ac)}[hidden]{display:none!important}
+</style></head><body><main>
+<div id="inicio">
+<h1>¡Hola! 👋</h1><p>Vamos a calcular su IVA sin enredos.</p>
+<div class="card"><h2>1. Aquí se declara</h2><p><a href="https://ovitribucr.hacienda.go.cr" target="_blank" rel="noopener">ovitribucr.hacienda.go.cr</a></p><small>Pruebe que puede entrar y regrese a esta página.</small></div>
+<div class="card"><h2>2. Tenga a mano</h2>Usuario y contraseña de TRIBU-CR, ventas del mes, facturas de compras y su cuenta IBAN.</div>
+<p><small>Esta página no es de Hacienda y no envía nada. Nunca escriba aquí su contraseña.</small></p>
+<button class="go" id="sig">Siguiente ➜</button></div>
+
+<div id="app" hidden>
+<select id="mes" aria-label="Mes"></select>
+<section id="r"><div class="card hero" id="res" aria-live="polite"></div>
+<div class="card"><h2>Facturas que no se deben olvidar</h2><div id="olvido"></div></div>
+<div class="card"><h2>Sus meses</h2><div id="graf"></div></div></section>
+
+<section id="a" hidden><div class="card"><h2>Nueva anotación</h2>
+<input id="monto" type="number" min="0" inputmode="decimal" placeholder="Total en colones">
+<input id="nota" maxlength="40" placeholder="Qué fue (opcional)">
+<small id="vista">1. Escriba el total. 2. Toque qué fue.</small>
+<button data-t="t">💳 Venta con tarjeta</button><button data-t="e">💵 Venta efectivo / SINPE</button><button data-t="c">🛒 Compra con factura</button></div>
+<div class="card"><h2>Anotado este mes</h2><div id="lista"></div></div></section>
+
+<section id="d" hidden><div class="card"><h2>Declarar paso a paso</h2><p id="vence"></p><small>Primero anote todo el mes. Algún botón de Hacienda puede llamarse distinto.</small></div><div id="pasos"></div></section>
+
+<section id="h" hidden>
+<div class="card"><h2>🏷️ ¿A cuánto lo vendo?</h2><input id="p" type="number" placeholder="Precio sin IVA"><p id="pr"></p></div>
+<div class="card"><h2>🪙 Calcular vuelto</h2><input id="cob" type="number" placeholder="Total a cobrar"><input id="pag" type="number" placeholder="Paga con"><p id="vu"></p></div>
+<div class="card"><h2>💾 Respaldo</h2><small>Guarde una copia cada semana. Contiene sus ventas: no la suba a internet.</small><button id="baj">Descargar respaldo</button><label class="file">Restaurar respaldo<input id="sub" type="file" accept=".json" hidden></label></div>
+<div class="card"><h2>⚙️ Ajustes</h2><label>Retención del banco (%)<input id="ret" type="number" step="0.01"></label><label>Saldo a favor de noviembre (₡)<input id="ini" type="number"></label></div></section>
+
+<section id="y" hidden>
+<div class="card"><h2>Palabras raras</h2><b>IVA:</b> el 13% que va dentro del precio.<br><b>Declarar:</b> contarle a Hacienda cuánto vendió y compró.<br><b>Retención:</b> parte del IVA que el banco ya entregó.<br><b>Saldo a favor:</b> lo que sobró y se resta después.</div>
+<div class="card"><h2>⚠️ Obligatorio</h2>Declarar cada mes aunque salga cero. Multa por no declarar a tiempo: ₡231 100 (2026). Pagar tarde: 1% por mes más intereses. Dar factura y mostrar precios con IVA incluido.</div>
+<div class="card"><h2>💡 Consejos</h2>Anote cada venta el mismo día. Aparte el IVA en otra cuenta. Pida factura a nombre del negocio. No espere al día 15.</div>
+<div class="card"><h2>Aparte del IVA</h2>Renta 2026: vence el 15 de marzo de 2027. CCSS al día. Formulario 270: pregunte si le toca (meses de 2026 vencen el 25 de enero de 2027). El registro PYME del MEIC es gratis y puede dar beneficios.</div>
+<button id="volver">← Volver a la bienvenida</button><small>Régimen tradicional y ventas al 13%. No sustituye a un contador.</small></section>
+<nav id="nav"><button data-v="r">🏠<br>Resumen</button><button data-v="a">➕<br>Anotar</button><button data-v="d">📤<br>Declarar</button><button data-v="h">🧰<br>Útiles</button><button data-v="y">❓<br>Ayuda</button></nav>
+</div></main>
+<script>
+const $=id=>document.getElementById(id),N="Enero Febrero Marzo Abril Mayo Junio Julio Agosto Setiembre Octubre Noviembre Diciembre".split(" ");
+const M=[[2026,11]].concat(N.map((_,i)=>[2027,i]));
+let S={d:{},ret:"5.31",ini:"0"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("asis-iva"))||{})}catch(e){}
+const guardar=()=>{try{localStorage.setItem("asis-iva",JSON.stringify(S))}catch(e){}};
+M.forEach(([y,m],i)=>$("mes").add(new Option("📅 "+N[m]+" "+y,i)));
+const hoy=new Date();$("mes").value=Math.max(0,Math.min(12,(hoy.getFullYear()-2026)*12+hoy.getMonth()-11));
+const get=i=>{const d=S.d[i]||(S.d[i]={});d.m=d.m||[];d.g=d.g||[];d.o=d.o||[];return d};
+const act=()=>get(+$("mes").value),iva=x=>x-x/1.13,f=n=>"₡"+Math.round(n).toLocaleString("es-CR");
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const NOM={t:"💳 Tarjeta",e:"💵 Efectivo/SINPE",c:"🛒 Compra"},OLV=["Alquiler","Luz","Internet","Proveedores"];
+const plano=n=>Math.round(n);
+const num=(t,n)=>`<div class="row"><span>${t}<small>Escriba:</small></span><b>${plano(n)}</b><button data-c="${plano(n)}">Copiar</button></div>`;
+const pasos=r=>[
+["Entre a la página","Abra <b>ovitribucr.hacienda.go.cr</b>. Ponga su usuario y contraseña. Si le manda un código al correo o teléfono, escríbalo."],
+["Menú de la izquierda","Haga clic en <b>Declaraciones</b>."],
+["Escoja el IVA","En las pendientes, busque <b>150 Impuesto al Valor Agregado</b>."],
+["Escoja el mes","En <b>periodo</b> (año y mes) elija el mismo mes que puso arriba en esta página. Clic en el botón azul <b>Realizar</b>."],
+["Ventas","Busque <b>ventas</b> con tarifa <b>13%</b>. El monto va SIN IVA:"+num("Ventas al 13%",r.v/1.13)+`<small>Revise: el impuesto que calcule la página debe andar cerca de ${f(iva(r.v))}. Luego clic en <b>Siguiente</b>.</small>`],
+["Si pregunta por tarifas o proporcionalidad","Es para quien vende con distintas tarifas o cosas exentas. Si todo lo suyo es 13%, indíquelo. Si no está segura, pare y pida ayuda. Clic en <b>Siguiente</b>."],
+["Compras (créditos fiscales)","Revise las compras al <b>13%</b>. Si vienen vacías o no calzan:"+num("Compras sin IVA",r.base)+`<small>El crédito debe andar cerca de ${f(r.cr)}.</small>`],
+["Retención del banco","En el resumen busque <b>retenciones</b> o <b>pagos a cuenta</b>. Normalmente ya viene lleno. Aquí se calculó cerca de "+"<b>"+f(r.ret)+"</b>. Use el dato del banco, no el estimado."],
+["Revise y presente",`El total debe andar cerca de <b>${r.neto>0?f(r.neto)+" a pagar":f(-r.neto)+" a favor"}</b>. Si está muy distinto, NO presente todavía. Si calza, clic en <b>Presentar</b>.`],
+["Pague",r.neto>0?"Escoja la declaración por pagar y ponga su cuenta <b>IBAN</b> para el débito. Debe haber plata en la cuenta.":"Según sus números no hay que pagar. Confirme que la página diga lo mismo."],
+["Guarde","Descargue la declaración y el <b>acuse de recibo</b>."]];
+function cuenta(sel){
+ let saldo=+S.ini||0,r;
+ for(let i=0;i<=sel;i++){
+  const s=k=>get(i).m.reduce((a,x)=>a+(x[0]===k?+x[1]:0),0);
+  const v=s("t")+s("e"),ret=s("t")*(+S.ret||0)/100,cr=iva(s("c")),neto=iva(v)-cr-ret-saldo;
+  r={v,ret,cr,neto,saldo,base:s("c")/1.13};saldo=Math.max(0,-neto);
+ }
+ return r;
+}
+function pintar(){
+ const sel=+$("mes").value,r=cuenta(sel),d=act(),[y,m]=M[sel];
+ const v=new Date(y,m+1,15);while(v.getDay()%6===0)v.setDate(v.getDate()+1);
+ const dias=Math.ceil((v-new Date())/864e5),fecha=v.toLocaleDateString("es-CR",{day:"numeric",month:"long",year:"numeric"});
+ const plazo=dias>0?`Faltan ${dias} días (${fecha})`:dias===0?"¡Vence HOY!":`Venció el ${fecha}. Si no la presentó, hágalo ya.`;
+ const fila=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+ $("res").innerHTML=`<small>${r.neto>0?"IVA estimado a pagar":"No tiene que pagar"}</small><div class="big">${f(Math.max(0,r.neto))}</div><p>⏰ ${plazo}</p>`+fila("Vendió",f(r.v))+fila("IVA de ventas",f(iva(r.v)))+fila("IVA de compras","− "+f(r.cr))+fila("Retuvo el banco","− "+f(r.ret))+fila("Saldo a favor anterior","− "+f(r.saldo))+(r.neto<0?fila("Le queda a favor",f(-r.neto)):"");
+ $("vence").innerHTML="⏰ "+plazo+"<small>Si cae feriado, pasa al siguiente día hábil.</small>";
+ $("olvido").innerHTML=OLV.map((t,j)=>`<button data-o="${j}" class="${d.o[j]?"on":""}">${d.o[j]?"✔ ":""}${t}</button>`).join("");
+ const tot=M.map((_,i)=>get(i).m.reduce((a,x)=>a+(x[0]!=="c"?+x[1]:0),0)),max=Math.max(...tot);
+ $("graf").innerHTML=tot.map((t,i)=>t?`<small>${N[M[i][1]]}: vendió ${f(t)}</small><div class="bar" style="width:${t/max*100}%"></div>`:"").join("")||"<small>Aparece cuando anote ventas.</small>";
+ $("lista").innerHTML=d.m.map((x,j)=>`<div class="row"><span>${NOM[x[0]]}<small>${esc(x[2])} · IVA ${f(iva(x[1]))}</small></span><b>${f(x[1])}</b><button data-j="${j}">Borrar</button></div>`).reverse().join("")||"<small>Todavía nada.</small>";
+ $("pasos").innerHTML=pasos(r).map((p,j)=>`<div class="card"><h2>${d.g[j]?"✔ ":""}Paso ${j+1}: ${p[0]}</h2><div>${p[1]}</div><button data-k="${j}" class="${d.g[j]?"on":""}">${d.g[j]?"Listo":"Ya lo hice"}</button></div>`).join("");
+}
+function ver(v){["r","a","d","h","y"].forEach(x=>$(x).hidden=x!==v);[...$("nav").children].forEach(b=>b.className=b.dataset.v===v?"on":"");scrollTo(0,0)}
+const inicio=x=>{$("inicio").hidden=!x;$("app").hidden=x;scrollTo(0,0)};
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("button");if(!b)return;const q=b.dataset;
+ if(q.v)ver(q.v);
+ if(q.c!==undefined&&navigator.clipboard)navigator.clipboard.writeText(q.c).then(()=>b.textContent="Copiado",()=>{});
+ if(q.t){const n=+$("monto").value;if(!(n>0)){$("vista").textContent="Primero escriba el monto.";$("monto").focus();return}
+  act().m.push([q.t,n,$("nota").value]);guardar();pintar();$("monto").value=$("nota").value="";$("vista").textContent="✔ Guardado: "+f(n)}
+ if(q.j!==undefined&&confirm("¿Borrar esta anotación?")){act().m.splice(+q.j,1);guardar();pintar()}
+ if(q.k!==undefined){act().g[q.k]=!act().g[q.k];guardar();pintar()}
+ if(q.o!==undefined){act().o[q.o]=!act().o[q.o];guardar();pintar()}
+});
+$("sig").onclick=()=>inicio(false);$("volver").onclick=()=>inicio(true);$("mes").onchange=pintar;
+$("monto").oninput=()=>$("vista").textContent="De eso, el IVA es "+f(iva(+$("monto").value||0));
+$("p").oninput=()=>{const x=+$("p").value||0;$("pr").textContent="Póngalo a "+f(x*1.13)+" (IVA "+f(x*.13)+")"};
+$("cob").oninput=$("pag").oninput=()=>{const x=$("pag").value-$("cob").value;$("vu").textContent=!$("pag").value?"":x>=0?"Vuelto: "+f(x):"Faltan "+f(-x)};
+["ret","ini"].forEach(k=>{$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;guardar();pintar()}});
+$("baj").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="respaldo-iva.json";a.click()};
+$("sub").onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!x.d)throw 0;if(!confirm("¿Reemplazar lo anotado con este respaldo?"))return;S=x;guardar();location.reload()}catch(err){alert("Ese archivo no es un respaldo válido.")}};
+ver("r");pintar();
+</script></body></html>
